@@ -181,6 +181,14 @@ vi.mock("@t3tools/contracts", () => ({
   DEFAULT_RUNTIME_MODE: "default",
   DEFAULT_SERVER_SETTINGS: {},
 }));
+vi.mock("@t3tools/client-runtime/environment-profiles", () => ({
+  activeEnvironmentProfile: () => null,
+}));
+vi.mock("../state/environmentProfiles", () => ({
+  profileProjects: <T>(projects: T) => projects,
+  readEnvironmentProfiles: () => ({ profiles: [], activeProfileId: null }),
+  useEnvironmentProfiles: () => [{ profiles: [], activeProfileId: null }],
+}));
 vi.mock("@t3tools/shared/projectSettings", () => ({
   resolveProjectSettings: (
     settings: Record<string, unknown>,

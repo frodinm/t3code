@@ -269,6 +269,8 @@ import {
   useComboboxFilter,
 } from "./ui/combobox";
 import { SidebarContent, SidebarGroup, useSidebarMobile } from "./ui/sidebar";
+import { activeEnvironmentProfile } from "@t3tools/client-runtime/environment-profiles";
+import { useEnvironmentProfiles } from "../state/environmentProfiles";
 import { SidebarChromeFooter, SidebarChromeHeader } from "./sidebar/SidebarChrome";
 import { isSidebarUtilityPage } from "./sidebar/mainAppLocation";
 import { onNavigationBlocked } from "../lib/navigationBlockers";
@@ -1159,7 +1161,25 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           ),
         );
   const isSearchingThreads = threadSearchQuery.trim().length > 0;
-  const threads = useQuietThreadShells(isSearchingThreads);
+  const allThreads = useQuietThreadShells(isSearchingThreads);
+  const [environmentProfiles] = useEnvironmentProfiles();
+  // projectGroups already holds only the active profile's projects; their threads follow.
+  const profileProjectRefs =
+    activeEnvironmentProfile(environmentProfiles)?.projectKeys === undefined
+      ? null
+      : new Set(
+          projectGroups.flatMap((project) =>
+            project.memberProjectRefs.map(
+              (projectRef) => `${projectRef.environmentId}:${projectRef.projectId}`,
+            ),
+          ),
+        );
+  const threads =
+    profileProjectRefs === null
+      ? allThreads
+      : allThreads.filter((thread) =>
+          profileProjectRefs.has(`${thread.environmentId}:${thread.projectId}`),
+        );
   const promotingDraftThreadKeys = usePromotingDraftThreadKeys();
   const listedThreads =
     promotingDraftThreadKeys.length === 0
@@ -1231,6 +1251,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const stayOnRouteThread = (threadKey: string) =>
     setDepartingThreadKey((current) => (current === threadKey ? null : current));
   const showProjectEnvironments = projectGroupsSpanEnvironments(projectGroups);
+  const folderEnvironments = showProjectEnvironments
+    ? { primaryEnvironmentId, machineByEnvironmentId: environmentMachineById }
+    : null;
   const rowLayout = resolveSidebarRowLayout(storedRowLayout);
   // Pinning from a row keeps rows in place while the menu is open.
   const projectScopeItems = useOrderWhileOpen(
@@ -3839,6 +3862,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                               group={folder.group}
                               collapsed={folder.collapsed}
                               hiddenThreads={folder.hiddenThreads}
+                              environments={folderEnvironments}
                               onToggle={toggleProjectFolder}
                               onNewThread={startThreadInProjectFolder}
                               onContextMenu={handleProjectFolderContextMenu}

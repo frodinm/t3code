@@ -13,6 +13,7 @@ import {
   selectProjectGroupingSettings,
 } from "@t3tools/client-runtime/state/project-grouping";
 import { useProjects } from "../state/entities";
+import { useProjectEnvironmentProfile } from "../state/environmentProfiles";
 import { useEnvironments, usePrimaryEnvironmentId } from "../state/environments";
 import { useClientSettings } from "./useSettings";
 
@@ -24,6 +25,7 @@ export function useLogicalProjectEnvironments(
   const allProjects = useProjects();
   const primaryEnvironmentId = usePrimaryEnvironmentId();
   const projectGroupingSettings = useClientSettings(selectProjectGroupingSettings);
+  const profile = useProjectEnvironmentProfile(activeProject);
 
   if (!activeProject) return [];
   const environmentById = new Map(
@@ -32,6 +34,12 @@ export function useLogicalProjectEnvironments(
   const envs: EnvironmentOption[] = [];
   const pushEnvironment = (environmentId: EnvironmentId, projectId: ProjectId | null) => {
     const environment = environmentById.get(environmentId) ?? null;
+    // New threads run only where the project's profile runs; the current environment stays listed.
+    const allowed =
+      environmentId === activeProject.environmentId ||
+      (environment?.entry.enabled !== false &&
+        (profile === null || profile.environmentIds.includes(environmentId)));
+    if (!allowed) return;
     envs.push({
       environmentId,
       projectId,

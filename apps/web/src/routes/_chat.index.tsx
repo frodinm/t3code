@@ -21,6 +21,10 @@ import {
   useVisibleThreadShells,
 } from "../state/entities";
 import { useEnvironments } from "../state/environments";
+import { activeEnvironmentProfile } from "@t3tools/client-runtime/environment-profiles";
+import { selectProjectGroupingSettings } from "@t3tools/client-runtime/state/project-grouping";
+import { useClientSettings } from "../hooks/useSettings";
+import { profileProjects, useEnvironmentProfiles } from "../state/environmentProfiles";
 
 function ChatIndexRouteView() {
   const { authGateState } = Route.useRouteContext();
@@ -35,7 +39,12 @@ function ChatIndexRouteView() {
 }
 
 function IndexDraftLanding() {
-  const projects = useProjects();
+  const [environmentProfiles] = useEnvironmentProfiles();
+  const projects = profileProjects(
+    useProjects(),
+    activeEnvironmentProfile(environmentProfiles),
+    useClientSettings(selectProjectGroupingSettings),
+  );
   const threads = useVisibleThreadShells();
   const bootstrapped = useAllEnvironmentShellsBootstrapped();
   const handleNewThread = useNewThreadHandler();

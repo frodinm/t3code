@@ -3,6 +3,10 @@ import {
   type EnvironmentId,
   resolveEnvironmentMachineKind,
 } from "@t3tools/contracts";
+import {
+  activeEnvironmentProfile,
+  profileShowsProject,
+} from "@t3tools/client-runtime/environment-profiles";
 import { useGT } from "gt-react";
 
 import { isDesktopLocalConnectionTarget } from "../connection/desktopLocal";
@@ -11,6 +15,7 @@ import { getProjectOrderKey } from "@t3tools/client-runtime/state/project-groupi
 import { useProjects, useVisibleThreadShells } from "../state/entities";
 import { useEnvironments, usePrimaryEnvironmentId } from "../state/environments";
 import { buildSidebarProjectSnapshots } from "../sidebarProjectGrouping";
+import { useEnvironmentProfiles } from "../state/environmentProfiles";
 import { legacyProjectCwdPreferenceKey, useUiStateStore } from "../uiStateStore";
 import { orderItemsByPreferredIds, sortLogicalProjectsForSidebar } from "./Sidebar.logic";
 
@@ -65,6 +70,8 @@ export function useSortedProjectGroups(environmentLabelById: ReadonlyMap<Environ
   const projectOrder = useUiStateStore((store) => store.projectOrder);
   const clientSettings = useClientSettings(selectCommandPaletteClientSettings);
   const primaryEnvironmentId = usePrimaryEnvironmentId();
+  const [profiles] = useEnvironmentProfiles();
+  const profile = activeEnvironmentProfile(profiles);
   const projectGroupingSettings = {
     sidebarProjectGroupingMode: clientSettings.sidebarProjectGroupingMode,
     sidebarProjectGroupingOverrides: clientSettings.sidebarProjectGroupingOverrides,
@@ -84,9 +91,12 @@ export function useSortedProjectGroups(environmentLabelById: ReadonlyMap<Environ
     primaryEnvironmentId,
     resolveEnvironmentLabel: (environmentId) => environmentLabelById.get(environmentId) ?? null,
   });
-  return sortLogicalProjectsForSidebar(
+  const sorted = sortLogicalProjectsForSidebar(
     unsortedProjectGroups,
     threads,
     clientSettings.sidebarProjectSortOrder,
   );
+  return profile?.projectKeys === undefined
+    ? sorted
+    : sorted.filter((group) => group.isScratch || profileShowsProject(profile, group.projectKey));
 }

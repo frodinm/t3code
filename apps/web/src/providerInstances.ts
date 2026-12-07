@@ -187,6 +187,19 @@ function applyProviderInstanceBranding(
 }
 
 /** Picker order: each driver's default instance first, then its custom instances. */
+/** Switches off the instances outside an active profile's accounts; null keeps every instance. */
+export function limitToProfileProviderInstances(
+  entries: ReadonlyArray<ProviderInstanceEntry>,
+  allowedInstanceIds: ReadonlyArray<string> | null,
+): ReadonlyArray<ProviderInstanceEntry> {
+  if (allowedInstanceIds === null) return entries;
+  return entries.map((entry) =>
+    entry.enabled && !allowedInstanceIds.includes(entry.instanceId)
+      ? { ...entry, enabled: false }
+      : entry,
+  );
+}
+
 export function providerInstanceEntriesFor(
   providers: ReadonlyArray<ServerProvider>,
   settings: Pick<ServerSettings, "providerInstances" | "projectSettingsOverrides">,

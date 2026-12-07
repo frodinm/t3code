@@ -390,10 +390,16 @@ export function AddProviderInstanceDialog({
     setHasAttemptedSubmit(true);
     if (instanceIdError !== null || (isAcpRegistry && acpSelectionError !== null)) return;
 
+    const configured = configByDriver[driver] ?? {};
+    const configuredClaudeHome =
+      typeof configured.homePath === "string" ? configured.homePath.trim() : "";
     const config =
       driver === "codex"
-        ? { ...configByDriver[driver], setupMode: "existing" }
-        : (configByDriver[driver] ?? {});
+        ? { ...configured, setupMode: "existing" }
+        : driver === "claudeAgent" && signIn
+          ? // Its own config directory, so signing in adds an account instead of replacing the default one.
+            { ...configured, homePath: configuredClaudeHome || `~/.claude-${instanceId}` }
+          : configured;
     const hasConfig = Object.keys(config).length > 0;
     const normalizedAccentColor = normalizeProviderAccentColor(accentColor);
 
@@ -781,7 +787,7 @@ export function AddProviderInstanceDialog({
               >
                 {wizardStep === 0 ? gt`Cancel` : gt`Back`}
               </Button>
-              {wizardStep === 0 && driver === "codex" ? (
+              {wizardStep === 0 && (driver === "codex" || driver === "claudeAgent") ? (
                 <>
                   <Button variant="outline" size="sm" onClick={() => navigateToStep(1)}>
                     <T>Configure manually</T>
@@ -791,7 +797,11 @@ export function AddProviderInstanceDialog({
                     disabled={isSaving || !canManageProviders || instanceIdError !== null}
                     onClick={() => void handleSave({ signIn: true })}
                   >
-                    {isSaving ? gt`Adding...` : gt`Sign in to Codex`}
+                    {isSaving
+                      ? gt`Adding...`
+                      : driver === "codex"
+                        ? gt`Sign in to Codex`
+                        : gt`Sign in to Claude`}
                   </Button>
                 </>
               ) : wizardStep < (isAcpRegistry ? 1 : 2) ? (

@@ -490,6 +490,8 @@ export interface ChatComposerProps {
   activeThreadModelSelection: ModelSelection | null | undefined;
   reportedModelSelection?: ModelSelection | null;
   activeProjectId: ProjectId | null;
+  /** The accounts the project's profile allows on this environment; null allows all of them. */
+  profileProviderInstanceIds: ReadonlyArray<string> | null;
   projectName?: string | undefined;
 
   compactThreadUnavailable: boolean;
@@ -655,6 +657,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     activeThreadModelSelection,
     reportedModelSelection,
     activeProjectId,
+    profileProviderInstanceIds,
     projectName,
     compactThreadUnavailable,
     compactDisabled,
@@ -1076,6 +1079,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     projectModelSelection: activeProjectDefaultModelSelection,
     promptInjectionState: getComposerPromptInjectionState(prompt),
     threadStarted: threadHasStarted(activeThread),
+    profileProviderInstanceIds,
     candidateInstanceIds: [
       activeThread?.runtime?.providerInstanceId,
       activeThreadModelSelection?.instanceId,
