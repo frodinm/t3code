@@ -132,6 +132,24 @@ export function projectEnvironmentProfile(
   return state.profiles.find((profile) => profile.projectKeys?.includes(projectKey)) ?? null;
 }
 
+/** The active profile with these projects added, so projects made while it is active stay in it. */
+export function withActiveProfileProjects(
+  state: EnvironmentProfiles,
+  projectKeys: ReadonlyArray<string>,
+): EnvironmentProfiles {
+  const active = activeEnvironmentProfile(state);
+  const current = active?.projectKeys;
+  if (!active || current === undefined) return state;
+  const missing = projectKeys.filter((key) => !current.includes(key));
+  if (missing.length === 0) return state;
+  return {
+    ...state,
+    profiles: state.profiles.map((profile) =>
+      profile.id === active.id ? { ...profile, projectKeys: [...current, ...missing] } : profile,
+    ),
+  };
+}
+
 /**
  * The profile with one project added or removed. A profile that showed every project starts
  * from the projects listed now, and keeps an explicit list from then on.

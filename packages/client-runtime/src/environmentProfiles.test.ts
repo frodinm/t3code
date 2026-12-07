@@ -8,6 +8,7 @@ import {
   profileProviderInstanceIds,
   profileShowsUnscopedThread,
   projectEnvironmentProfile,
+  withActiveProfileProjects,
   withProfileProject,
   withProfileProviderInstance,
   environmentProfileSwitches,
@@ -179,5 +180,15 @@ describe("profile projects", () => {
     expect(profileShowsUnscopedThread(personal, laptop, "claudeAgent_2")).toBe(true);
     expect(profileShowsUnscopedThread(split, acme, "claudeAgent")).toBe(false);
     expect(profileShowsUnscopedThread(null, acme, "claudeAgent")).toBe(true);
+  });
+
+  it("adds new projects to the active profile only when it lists its projects", () => {
+    const state = { profiles: [work, personal], activeProfileId: "w" };
+    expect(withActiveProfileProjects(state, ["blog", "acme-api"]).profiles[0]?.projectKeys).toEqual(
+      ["acme-api", "blog"],
+    );
+    expect(withActiveProfileProjects(state, ["acme-api"])).toBe(state);
+    const legacy = { profiles: [work, personal], activeProfileId: "p" };
+    expect(withActiveProfileProjects(legacy, ["blog"])).toBe(legacy);
   });
 });
