@@ -154,9 +154,14 @@ export function selectSingleEnvironmentScope(
   const candidates = environments.filter((environment) =>
     selectedIds.has(environment.environmentId),
   );
+  const connected = candidates.filter(
+    (environment) => environment.connection.phase === "connected",
+  );
+  // A profile can hide this device's own environment, so a connected one comes first.
   const selected =
+    connected.find((environment) => environment.environmentId === primaryEnvironmentId) ??
+    connected[0] ??
     candidates.find((environment) => environment.environmentId === primaryEnvironmentId) ??
-    candidates.find((environment) => environment.connection.phase === "connected") ??
     candidates[0];
   return selected ? { ...search, machine: selected.environmentId } : search;
 }

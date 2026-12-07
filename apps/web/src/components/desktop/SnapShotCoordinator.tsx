@@ -19,15 +19,18 @@ import {
   useComposerDraftStore,
 } from "../../composerDraftStore";
 import {
-  LAST_USED_PROJECT_STORAGE_KEY,
   lastUsedProjectKeySchema,
+  lastUsedProjectStorageKey,
   useHandleNewThread,
 } from "../../hooks/useHandleNewThread";
+import { activeEnvironmentProfile } from "@t3tools/client-runtime/environment-profiles";
+import { selectProjectGroupingSettings } from "@t3tools/client-runtime/state/project-grouping";
+import { profileProjects, useEnvironmentProfiles } from "../../state/environmentProfiles";
 import { scopedProjectKey } from "@t3tools/client-runtime/environment";
 import { useLocalStorage } from "../../hooks/useLocalStorage";
 import { useStableCallback } from "../../hooks/useStableCallback";
 import { getClientSettings, useClientSettings } from "../../hooks/useSettings";
-import { readThreadShell } from "../../state/entities";
+import { readThreadShell, useProjects } from "../../state/entities";
 import { resolveThreadActionProjectRef } from "../../lib/chatThreadActions";
 import {
   beginSnapShotAnimation,
@@ -243,18 +246,36 @@ export function SnapShotCoordinator() {
     routeDraftId,
     routeThreadRef,
   } = useHandleNewThread();
+  const [environmentProfiles] = useEnvironmentProfiles();
   const [lastUsedProjectKey, setLastUsedProjectKey] = useLocalStorage(
-    LAST_USED_PROJECT_STORAGE_KEY,
+    lastUsedProjectStorageKey(environmentProfiles.activeProfileId),
     null,
     lastUsedProjectKeySchema,
   );
+  const projects = useProjects();
+  const groupingSettings = useClientSettings(selectProjectGroupingSettings);
   const currentProject = activeThread ?? activeDraftThread;
-  const currentProjectKey = currentProject
-    ? scopedProjectKey({
-        environmentId: currentProject.environmentId,
-        projectId: currentProject.projectId,
-      })
-    : null;
+  // Right after a profile switch the route still shows the old profile's project; it is not
+  // remembered for the new profile.
+  const currentProjectInProfile =
+    currentProject !== null &&
+    currentProject !== undefined &&
+    profileProjects(
+      projects.filter(
+        (project) =>
+          project.environmentId === currentProject.environmentId &&
+          project.id === currentProject.projectId,
+      ),
+      activeEnvironmentProfile(environmentProfiles),
+      groupingSettings,
+    ).length > 0;
+  const currentProjectKey =
+    currentProject && currentProjectInProfile
+      ? scopedProjectKey({
+          environmentId: currentProject.environmentId,
+          projectId: currentProject.projectId,
+        })
+      : null;
   const rememberProject = useEffectEvent((projectKey: string) => {
     if (projectKey !== lastUsedProjectKey) setLastUsedProjectKey(projectKey);
   });

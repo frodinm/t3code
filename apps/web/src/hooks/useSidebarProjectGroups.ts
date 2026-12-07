@@ -1,3 +1,7 @@
+import {
+  activeEnvironmentProfile,
+  profileShowsProject,
+} from "@t3tools/client-runtime/environment-profiles";
 import { useMessages } from "gt-react";
 
 import { orderItemsByPreferredIds, sortSidebarV2ProjectGroups } from "../components/Sidebar.logic";
@@ -6,12 +10,30 @@ import {
   selectProjectGroupingSettings,
 } from "@t3tools/client-runtime/state/project-grouping";
 import { buildSidebarProjectSnapshots } from "../sidebarProjectGrouping";
+import { profileThreadFilter, useEnvironmentProfiles } from "../state/environmentProfiles";
 import { useEnvironmentIdentities, usePrimaryEnvironmentId } from "../state/environments";
 import { useDelegatedUnderParent, useProjects, useQuietThreadShells } from "../state/entities";
 import { legacyProjectCwdPreferenceKey, useUiStateStore } from "../uiStateStore";
 import { useClientSettings } from "./useSettings";
 
+/** The projects the active profile shows. */
 export function useSidebarProjectGroups() {
+  const groups = useAllSidebarProjectGroups();
+  const [profiles] = useEnvironmentProfiles();
+  const profile = activeEnvironmentProfile(profiles);
+  return profile?.projectKeys === undefined
+    ? groups
+    : groups.filter((group) => group.isScratch || profileShowsProject(profile, group.projectKey));
+}
+
+/** Which threads the active profile lists, or null when every thread shows. */
+export function useProfileThreadFilter() {
+  const groups = useAllSidebarProjectGroups();
+  const [profiles] = useEnvironmentProfiles();
+  return profileThreadFilter(activeEnvironmentProfile(profiles), groups);
+}
+
+export function useAllSidebarProjectGroups() {
   const projects = useProjects();
   // Activity order lags a running thread's streaming ticks until its next
   // real change; reading every tick re-rendered the whole sidebar with it.

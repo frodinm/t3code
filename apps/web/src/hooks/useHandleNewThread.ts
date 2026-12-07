@@ -55,6 +55,12 @@ import { getLocalStorageItem, useLocalStorage } from "./useLocalStorage";
 import * as Schema from "effect/Schema";
 import { useAtomValue } from "@effect/atom-react";
 import { defaultProjectFallbackReadyAtom } from "../state/projects";
+import { activeEnvironmentProfile } from "@t3tools/client-runtime/environment-profiles";
+import {
+  profileProjects,
+  readEnvironmentProfiles,
+  useEnvironmentProfiles,
+} from "../state/environmentProfiles";
 import { useThreadRouteTarget } from "./useThreadRouteTarget";
 import { readUnloadedThreadCount } from "../state/olderSettledShelf";
 import { resolveProjectDefaultProviderModelSelection } from "../providerInstances";
@@ -63,9 +69,19 @@ import { resolveNewThreadModelSelection } from "@t3tools/shared/usageLimits";
 export const LAST_USED_PROJECT_STORAGE_KEY = "t3code:last-used-project:v1";
 export const lastUsedProjectKeySchema = Schema.NullOr(Schema.String);
 
+/** Each profile remembers its own last project, so switching profiles lands in one of its own. */
+export function lastUsedProjectStorageKey(profileId: string | null): string {
+  return profileId === null
+    ? LAST_USED_PROJECT_STORAGE_KEY
+    : `${LAST_USED_PROJECT_STORAGE_KEY}:${profileId}`;
+}
+
 export function readLastUsedProjectKey(): string | null {
   try {
-    return getLocalStorageItem(LAST_USED_PROJECT_STORAGE_KEY, lastUsedProjectKeySchema);
+    return getLocalStorageItem(
+      lastUsedProjectStorageKey(readEnvironmentProfiles().activeProfileId),
+      lastUsedProjectKeySchema,
+    );
   } catch {
     return null;
   }
@@ -466,8 +482,9 @@ export function resolveDefaultProjectRef(
 
 export function useHandleNewThread() {
   const projectOrder = useUiStateStore((store) => store.projectOrder);
+  const [environmentProfiles] = useEnvironmentProfiles();
   const [lastUsedProjectKey] = useLocalStorage(
-    LAST_USED_PROJECT_STORAGE_KEY,
+    lastUsedProjectStorageKey(environmentProfiles.activeProfileId),
     null,
     lastUsedProjectKeySchema,
   );
@@ -490,7 +507,7 @@ export function useHandleNewThread() {
   const handleNewThread = useNewThreadHandler();
   const groupingSettings = useClientSettings(selectProjectGroupingSettings);
   const defaultProjectRef = resolveDefaultProjectRef(
-    projects,
+    profileProjects(projects, activeEnvironmentProfile(environmentProfiles), groupingSettings),
     projectOrder,
     lastUsedProjectKey,
     defaultProjectFallbackReady,

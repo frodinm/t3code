@@ -64,6 +64,7 @@ import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
 import { useLocation, useNavigate, useRouter } from "@tanstack/react-router";
 import {
   ArrowLeftIcon,
+  BriefcaseIcon,
   BugIcon,
   ChartNoAxesColumnIcon,
   CheckIcon,
@@ -268,6 +269,9 @@ import {
 } from "./CommandPaletteThreadItems";
 import { useCommandPaletteSettingsItems } from "./CommandPaletteSettingsItems";
 import { useCommandPaletteThemeItems } from "./CommandPaletteThemeItems";
+import { useEnvironmentProfiles } from "../state/environmentProfiles";
+import { useProfileThreadFilter } from "../hooks/useSidebarProjectGroups";
+import { useShowEnvironmentProfile } from "../hooks/useShowEnvironmentProfile";
 import {
   PORT_FORWARD_GROUP_PREFIX,
   useCommandPalettePortForwardItem,
@@ -588,10 +592,12 @@ function OpenCommandPaletteDialog(props: {
     await copyThreadReference(activeThreadReferenceCopyTarget);
   };
   // Exclude subagents, delegated tasks, side chats, workflow steps, and departed copies so opening a project lands on a top-level thread.
-  const threads = filterSearchableThreads(useVisibleThreadShells());
+  const allThreads = filterSearchableThreads(useVisibleThreadShells());
   const keybindings = useAtomValue(primaryServerKeybindingsAtom);
   const providersByEnvironment = useEnvironmentProviders();
   const { changeThemeItem, changeAppearanceItem, themeEditorItem } = useCommandPaletteThemeItems();
+  const [environmentProfiles] = useEnvironmentProfiles();
+  const showEnvironmentProfile = useShowEnvironmentProfile();
   const portForwardItem = useCommandPalettePortForwardItem({
     activeThread: activeThread ?? null,
     query: deferredQuery,
@@ -701,6 +707,8 @@ function OpenCommandPaletteDialog(props: {
   const [isRemoteProjectCloning, setIsRemoteProjectCloning] = useState(false);
   const { environmentLabelById, projectEnvironmentLocationById } = useEnvironmentLookups();
   const projectGroups = useSortedProjectGroups(environmentLabelById);
+  const profileShowsThread = useProfileThreadFilter();
+  const threads = profileShowsThread === null ? allThreads : allThreads.filter(profileShowsThread);
   const contextualProjectRef = resolveThreadActionProjectRef({
     activeDraftThread,
     activeThread: activeThread ?? undefined,
@@ -1847,6 +1855,32 @@ function OpenCommandPaletteDialog(props: {
   actionItems.push(changeAppearanceItem);
 
   actionItems.push(themeEditorItem);
+
+  for (const profile of environmentProfiles.profiles) {
+    if (profile.id === environmentProfiles.activeProfileId) continue;
+    actionItems.push({
+      kind: "action",
+      value: `action:switch-profile:${profile.id}`,
+      searchTerms: ["switch profile", "profile", "organization", profile.name],
+      title: gt`Switch to profile ${{ profile: profile.name }}`,
+      icon: <BriefcaseIcon className={ITEM_ICON_CLASS} />,
+      run: async () => {
+        await showEnvironmentProfile(profile.id);
+      },
+    });
+  }
+  if (environmentProfiles.activeProfileId !== null) {
+    actionItems.push({
+      kind: "action",
+      value: "action:switch-profile:all",
+      searchTerms: ["switch profile", "profile", "all environments"],
+      title: gt`Switch to all profiles`,
+      icon: <BriefcaseIcon className={ITEM_ICON_CLASS} />,
+      run: async () => {
+        await showEnvironmentProfile(null);
+      },
+    });
+  }
 
   if (environments.some((environment) => environment.serverConfig !== null)) {
     actionItems.push({

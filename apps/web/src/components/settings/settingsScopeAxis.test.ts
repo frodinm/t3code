@@ -1,5 +1,12 @@
+import { EnvironmentId } from "@t3tools/contracts";
 import { describe, expect, it } from "vite-plus/test";
-import { selectEnvironmentAxis, selectProjectAxis } from "./settingsScopeAxis";
+
+import type { ResolvedSettingsScope } from "./settingsScope";
+import {
+  selectEnvironmentAxis,
+  selectProjectAxis,
+  selectSingleEnvironmentScope,
+} from "./settingsScopeAxis";
 
 describe("settings scope axes", () => {
   it("drops a checkout narrowing from older links when either axis changes", () => {
@@ -9,5 +16,24 @@ describe("settings scope axes", () => {
       machine: "second",
     });
     expect(selectProjectAxis(checkout, "app")).toEqual({ project: "app", machine: "first" });
+  });
+
+  it("opens a connected environment when this device's own one is switched off", () => {
+    const environments = [
+      {
+        environmentId: EnvironmentId.make("local"),
+        connection: { phase: "available" as const },
+      },
+      { environmentId: EnvironmentId.make("remote"), connection: { phase: "connected" as const } },
+    ];
+    const scope: ResolvedSettingsScope = {
+      kind: "all",
+      label: "All",
+      members: [],
+      environmentIds: [EnvironmentId.make("local"), EnvironmentId.make("remote")],
+    };
+    expect(selectSingleEnvironmentScope({}, scope, environments, "local")).toEqual({
+      machine: "remote",
+    });
   });
 });

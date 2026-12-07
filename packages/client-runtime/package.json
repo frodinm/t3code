@@ -52,6 +52,10 @@
       "types": "./src/threadRowPreviewThreads.ts",
       "default": "./src/threadRowPreviewThreads.ts"
     },
+    "./environment-profiles": {
+      "types": "./src/environmentProfiles.ts",
+      "default": "./src/environmentProfiles.ts"
+    },
     "./saved-views": {
       "types": "./src/savedViews.ts",
       "default": "./src/savedViews.ts"
