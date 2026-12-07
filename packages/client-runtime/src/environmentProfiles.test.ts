@@ -6,6 +6,7 @@ import {
   environmentProfileNameError,
   environmentProfileNames,
   profileProviderInstanceIds,
+  profileShowsUnscopedThread,
   projectEnvironmentProfile,
   withProfileProject,
   withProfileProviderInstance,
@@ -166,5 +167,17 @@ describe("profile projects", () => {
     expect(
       projectEnvironmentProfile({ profiles: [work], activeProfileId: "w" }, "blog"),
     ).toBeNull();
+  });
+
+  it("lists a thread without a project in the profiles that allow its account", () => {
+    const split: EnvironmentProfile = {
+      ...work,
+      providerInstanceIds: { [laptop]: ["claudeAgent"] },
+    };
+    expect(profileShowsUnscopedThread(split, laptop, "claudeAgent")).toBe(true);
+    expect(profileShowsUnscopedThread(split, laptop, "claudeAgent_2")).toBe(false);
+    expect(profileShowsUnscopedThread(personal, laptop, "claudeAgent_2")).toBe(true);
+    expect(profileShowsUnscopedThread(split, acme, "claudeAgent")).toBe(false);
+    expect(profileShowsUnscopedThread(null, acme, "claudeAgent")).toBe(true);
   });
 });

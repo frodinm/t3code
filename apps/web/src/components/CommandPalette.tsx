@@ -270,6 +270,7 @@ import {
 import { useCommandPaletteSettingsItems } from "./CommandPaletteSettingsItems";
 import { useCommandPaletteThemeItems } from "./CommandPaletteThemeItems";
 import { useEnvironmentProfiles } from "../state/environmentProfiles";
+import { useProfileThreadFilter } from "../hooks/useSidebarProjectGroups";
 import { useShowEnvironmentProfile } from "../hooks/useShowEnvironmentProfile";
 import {
   PORT_FORWARD_GROUP_PREFIX,
@@ -591,7 +592,7 @@ function OpenCommandPaletteDialog(props: {
     await copyThreadReference(activeThreadReferenceCopyTarget);
   };
   // Exclude subagents, delegated tasks, side chats, workflow steps, and departed copies so opening a project lands on a top-level thread.
-  const threads = filterSearchableThreads(useVisibleThreadShells());
+  const allThreads = filterSearchableThreads(useVisibleThreadShells());
   const keybindings = useAtomValue(primaryServerKeybindingsAtom);
   const providersByEnvironment = useEnvironmentProviders();
   const { changeThemeItem, changeAppearanceItem, themeEditorItem } = useCommandPaletteThemeItems();
@@ -706,6 +707,8 @@ function OpenCommandPaletteDialog(props: {
   const [isRemoteProjectCloning, setIsRemoteProjectCloning] = useState(false);
   const { environmentLabelById, projectEnvironmentLocationById } = useEnvironmentLookups();
   const projectGroups = useSortedProjectGroups(environmentLabelById);
+  const profileShowsThread = useProfileThreadFilter();
+  const threads = profileShowsThread === null ? allThreads : allThreads.filter(profileShowsThread);
   const contextualProjectRef = resolveThreadActionProjectRef({
     activeDraftThread,
     activeThread: activeThread ?? undefined,

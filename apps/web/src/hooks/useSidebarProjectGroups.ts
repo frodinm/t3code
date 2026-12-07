@@ -10,7 +10,7 @@ import {
   selectProjectGroupingSettings,
 } from "@t3tools/client-runtime/state/project-grouping";
 import { buildSidebarProjectSnapshots } from "../sidebarProjectGrouping";
-import { useEnvironmentProfiles } from "../state/environmentProfiles";
+import { profileThreadFilter, useEnvironmentProfiles } from "../state/environmentProfiles";
 import { useEnvironmentIdentities, usePrimaryEnvironmentId } from "../state/environments";
 import { useDelegatedUnderParent, useProjects, useQuietThreadShells } from "../state/entities";
 import { legacyProjectCwdPreferenceKey, useUiStateStore } from "../uiStateStore";
@@ -24,6 +24,13 @@ export function useSidebarProjectGroups() {
   return profile?.projectKeys === undefined
     ? groups
     : groups.filter((group) => group.isScratch || profileShowsProject(profile, group.projectKey));
+}
+
+/** Which threads the active profile lists, or null when every thread shows. */
+export function useProfileThreadFilter() {
+  const groups = useAllSidebarProjectGroups();
+  const [profiles] = useEnvironmentProfiles();
+  return profileThreadFilter(activeEnvironmentProfile(profiles), groups);
 }
 
 export function useAllSidebarProjectGroups() {

@@ -107,6 +107,18 @@ export function profileShowsProject(
   return profile?.projectKeys === undefined || profile.projectKeys.includes(projectKey);
 }
 
+/** A thread without a project shows in the profiles that allow the account it runs on. */
+export function profileShowsUnscopedThread(
+  profile: EnvironmentProfile | null,
+  environmentId: EnvironmentId,
+  instanceId: string,
+): boolean {
+  if (profile === null) return true;
+  if (!profile.environmentIds.includes(environmentId)) return false;
+  const instanceIds = profileProviderInstanceIds(profile, environmentId);
+  return instanceIds === null || instanceIds.includes(instanceId);
+}
+
 /**
  * The profile a project's threads run under: the active profile when it shows the project,
  * otherwise the first profile the project is assigned to, or null for no limits.

@@ -1,9 +1,10 @@
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId, ProviderInstanceId, ScopedProjectRef } from "@t3tools/contracts";
 import {
   activeEnvironmentProfile,
   profileProviderInstanceIds,
   projectEnvironmentProfile,
   profileShowsProject,
+  profileShowsUnscopedThread,
   type EnvironmentProfile,
   EMPTY_ENVIRONMENT_PROFILES,
   EnvironmentProfiles,
@@ -118,4 +119,44 @@ export function useProfileProviderInstanceIds(
   project: ProfileProject | null,
 ): ReadonlyArray<string> | null {
   return profileProviderInstanceIds(useProjectEnvironmentProfile(project), environmentId);
+}
+
+/**
+ * Which threads the profile lists: those in its projects, and those without a project that run
+ * on one of its accounts. Null when every thread shows.
+ */
+export function profileThreadFilter(
+  profile: EnvironmentProfile | null,
+  groups: ReadonlyArray<{
+    readonly isScratch?: boolean | undefined;
+    readonly projectKey: string;
+    readonly memberProjectRefs: ReadonlyArray<ScopedProjectRef>;
+  }>,
+) {
+  if (profile === null) return null;
+  const refKey = (ref: { environmentId: EnvironmentId; projectId: string }) =>
+    `${ref.environmentId}:${ref.projectId}`;
+  const scratchRefs = new Set<string>();
+  const shownRefs = new Set<string>();
+  for (const group of groups) {
+    const refs = group.isScratch ? scratchRefs : shownRefs;
+    if (group.isScratch || profileShowsProject(profile, group.projectKey)) {
+      for (const ref of group.memberProjectRefs) refs.add(refKey(ref));
+    }
+  }
+  return (thread: {
+    readonly environmentId: EnvironmentId;
+    readonly projectId: string;
+    readonly modelSelection: { readonly instanceId: ProviderInstanceId };
+  }) => {
+    const key = refKey(thread);
+    if (scratchRefs.has(key)) {
+      return profileShowsUnscopedThread(
+        profile,
+        thread.environmentId,
+        thread.modelSelection.instanceId,
+      );
+    }
+    return profile.projectKeys === undefined || shownRefs.has(key);
+  };
 }

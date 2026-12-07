@@ -270,7 +270,7 @@ import {
 } from "./ui/combobox";
 import { SidebarContent, SidebarGroup, useSidebarMobile } from "./ui/sidebar";
 import { activeEnvironmentProfile } from "@t3tools/client-runtime/environment-profiles";
-import { useEnvironmentProfiles } from "../state/environmentProfiles";
+import { profileThreadFilter, useEnvironmentProfiles } from "../state/environmentProfiles";
 import { SidebarChromeFooter, SidebarChromeHeader } from "./sidebar/SidebarChrome";
 import { isSidebarUtilityPage } from "./sidebar/mainAppLocation";
 import { onNavigationBlocked } from "../lib/navigationBlockers";
@@ -1163,23 +1163,11 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const isSearchingThreads = threadSearchQuery.trim().length > 0;
   const allThreads = useQuietThreadShells(isSearchingThreads);
   const [environmentProfiles] = useEnvironmentProfiles();
-  // projectGroups already holds only the active profile's projects; their threads follow.
-  const profileProjectRefs =
-    activeEnvironmentProfile(environmentProfiles)?.projectKeys === undefined
-      ? null
-      : new Set(
-          projectGroups.flatMap((project) =>
-            project.memberProjectRefs.map(
-              (projectRef) => `${projectRef.environmentId}:${projectRef.projectId}`,
-            ),
-          ),
-        );
-  const threads =
-    profileProjectRefs === null
-      ? allThreads
-      : allThreads.filter((thread) =>
-          profileProjectRefs.has(`${thread.environmentId}:${thread.projectId}`),
-        );
+  const profileShowsThread = profileThreadFilter(
+    activeEnvironmentProfile(environmentProfiles),
+    projectGroups,
+  );
+  const threads = profileShowsThread === null ? allThreads : allThreads.filter(profileShowsThread);
   const promotingDraftThreadKeys = usePromotingDraftThreadKeys();
   const listedThreads =
     promotingDraftThreadKeys.length === 0
