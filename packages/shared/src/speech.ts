@@ -14,6 +14,7 @@ export type SpeechRecommendationRole = "recommended" | "faster" | "accurate";
 type RecommendationModel = {
   readonly id: string;
   readonly languages: readonly string[];
+  readonly supportsStreaming?: boolean;
   readonly benchmark?: {
     readonly accuracy: Readonly<Record<string, { readonly errorPercent: number }>>;
     readonly secondsPer30s: {
@@ -22,6 +23,21 @@ type RecommendationModel = {
     };
   };
 };
+
+const policy = recommendationPolicy;
+// @handy-computer/models' bestScore: a model three times as fast may make up to
+// speedTradeErrorShare more errors and still win; waits under instantWaitSeconds tie.
+const speedWeight = Math.log(1 / (1 - policy.speedTradeErrorShare)) / Math.log(3);
+function bestScore(model: RecommendationModel, error: number, worst: number, wait: number) {
+  const blended = (1 - policy.worstLanguageWeight) * error + policy.worstLanguageWeight * worst;
+  const accuracy = model.supportsStreaming
+    ? blended * (1 - policy.streamingErrorDiscount)
+    : blended;
+  return (
+    Math.log(accuracy + policy.errorOffsetPercent) +
+    speedWeight * Math.log(Math.max(wait, policy.instantWaitSeconds))
+  );
+}
 
 /** Reference accuracy/speed picks; no preference or incomplete measurements get no badge. */
 export function recommendSpeechModels(
@@ -32,7 +48,6 @@ export function recommendSpeechModels(
   const wanted = [...new Set(languages)];
   const roles = new Map<string, SpeechRecommendationRole>();
   if (wanted.length === 0 || tier === undefined) return roles;
-  const policy = recommendationPolicy;
   const scored = models.flatMap((model) => {
     if (!wanted.every((language) => model.languages.includes(language))) return [];
     const errors = wanted.map((language) => model.benchmark?.accuracy[language]?.errorPercent);
@@ -48,15 +63,8 @@ export function recommendSpeechModels(
     const error = Math.exp(
       measured.reduce((sum, value) => sum + Math.log(value), 0) / measured.length,
     );
-    return [
-      {
-        id: model.id,
-        error,
-        worst: Math.max(...measured),
-        wait,
-        cost: error + policy.waitWeight * Math.max(0, wait - policy.freeWaitSeconds),
-      },
-    ];
+    const worst = Math.max(...measured);
+    return [{ id: model.id, error, worst, wait, cost: bestScore(model, error, worst, wait) }];
   });
   if (scored.length === 0) return roles;
   const useful = scored.filter((model) => model.worst < policy.maxLanguageErrorPercent);

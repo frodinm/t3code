@@ -9,10 +9,11 @@ import {
 } from "@handy-computer/models";
 import { format } from "vite-plus/fmt";
 
-// ASR architectures registered in transcribe.cpp v0.4.1's src/transcribe-arch.cpp.
+// ASR architectures in transcribe.cpp v0.6.0's src/arch, by their catalog family names.
 const ASR_FAMILIES = new Set([
   "parakeet",
   "cohere_asr",
+  "cohere_v2",
   "canary",
   "qwen3_asr",
   "moss",
@@ -28,6 +29,7 @@ const ASR_FAMILIES = new Set([
   "granite_speech",
   "granite_speech_nar",
   "granite5_ctc",
+  "granite_speech5_ctc",
   "medasr",
 ]);
 
@@ -49,7 +51,7 @@ export function generateSpeechCatalog(
   engineVersion: string,
 ) {
   if (data.schema !== 2) throw new Error("Unsupported speech catalog schema.");
-  if (engineVersion !== "0.4.1")
+  if (engineVersion !== "0.6.0")
     throw new Error("Review speech catalog loader support for this engine.");
   const ids = new Set<string>();
   const filenames = new Set<string>();
