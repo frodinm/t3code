@@ -166,6 +166,7 @@ import {
 } from "../../lib/attachmentUploadQueue";
 import { attachmentUploadBlockReason } from "../../lib/attachmentUploadState";
 import { useDictationShortcut } from "../../speech/useDictationShortcut";
+import { useSpaceDictation } from "../../speech/useSpaceDictation";
 import { useDictationSubmissionShortcut } from "../../speech/useDictationSubmissionShortcut";
 import { useEnvironmentSpeechInput } from "../../speech/useEnvironmentSpeechInput";
 import { ComposerSpeechButton, ComposerSpeechRecordingPill } from "./ComposerSpeechButton";
@@ -2669,6 +2670,25 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     );
   };
   const submitCitationAndSendStable = useStableCallback(submitCitationAndSend);
+  const removeSpaceBeforeCursor = () => {
+    const { expandedCursor } = readComposerSnapshot();
+    applyPromptReplacement(expandedCursor - 1, expandedCursor, "", { expectedText: " " });
+  };
+  useSpaceDictation({
+    enabled: settings.voiceShortcutMode === "space",
+    disabled: dictationDisabled,
+    formRef: composerFormRef,
+    speech: speechInput,
+    startHold: async () => {
+      removeSpaceBeforeCursor();
+      // Recording reads the draft from the editor, which shows the removal a frame later.
+      await new Promise((resolve) => window.requestAnimationFrame(resolve));
+      await new Promise((resolve) => window.requestAnimationFrame(resolve));
+      await speechInput.start();
+    },
+    removeTypedSpace: removeSpaceBeforeCursor,
+    submit: submitCitationAndSend,
+  });
   // A question or another thread took the editor while a citation comment was
   // unsaved. Keep the comment in the prompt that comes back afterward.
   const saveCitationDraftToPrompt = (

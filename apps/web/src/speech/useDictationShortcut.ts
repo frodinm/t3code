@@ -1,5 +1,5 @@
 import type { VoiceInputState } from "@t3tools/client-runtime/voice-input";
-import type { ResolvedKeybindingsConfig } from "@t3tools/contracts";
+import type { ResolvedKeybindingsConfig, VoiceShortcutMode } from "@t3tools/contracts";
 import { useEffect, useRef, type RefObject } from "react";
 
 import { isCommandPaletteOpen } from "../commandPaletteBus";
@@ -9,8 +9,9 @@ import { getTerminalFocusOwner } from "../lib/terminalFocus";
 
 const HOLD_THRESHOLD_MS = 300;
 
-function shouldFinishDictationOnRelease(mode: "auto" | "hold" | "toggle", elapsedMs: number) {
-  return mode === "hold" || (mode === "auto" && elapsedMs >= HOLD_THRESHOLD_MS);
+function shouldFinishDictationOnRelease(mode: VoiceShortcutMode, elapsedMs: number) {
+  // The chord keeps working in Space mode, as Auto.
+  return mode === "hold" || (mode !== "toggle" && elapsedMs >= HOLD_THRESHOLD_MS);
 }
 
 type SpeechActions = {

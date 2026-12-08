@@ -152,6 +152,12 @@ const SHORTCUT_MODES: Record<VoiceShortcutMode, { label: string | Msg; hint: str
     label: msg({ context: "dictation shortcut mode: tap to start and stop" })`Toggle`,
     hint: msg("Tap to start, tap to stop"),
   },
+  space: {
+    label: msg({ context: "dictation shortcut mode: hold the Space bar to talk" })`Hold Space`,
+    hint: msg(
+      "In the composer, hold Space to talk and tap Space twice to send. The shortcut works as Auto",
+    ),
+  },
 };
 const UNLOAD_LABELS: Record<SpeechModelUnloadTimeout, string | Msg> = {
   never: msg({ context: "unload the speech model" })`Never`,

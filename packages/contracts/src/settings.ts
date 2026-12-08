@@ -401,7 +401,8 @@ export type ModelPreferences = {
   readonly providerModelPreferences: typeof ProviderModelPreferences.Type;
 };
 
-export const VoiceShortcutMode = Schema.Literals(["auto", "hold", "toggle"]);
+/** "space" also lets the composer hold Space to dictate and double-tap Space to send. */
+export const VoiceShortcutMode = Schema.Literals(["auto", "hold", "toggle", "space"]);
 export type VoiceShortcutMode = typeof VoiceShortcutMode.Type;
 
 export const VoiceMicrophoneEntry = Schema.Union([
