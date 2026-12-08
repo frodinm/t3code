@@ -4331,8 +4331,8 @@
     ["variable"],
     "。"
   ],
-  "8b8356bb8b105664": "Enter a name for this profile.",
-  "781ceb1fdef93b6d": "A profile with this name already exists.",
+  "8b8356bb8b105664": "请输入此配置文件的名称。",
+  "781ceb1fdef93b6d": "已存在同名的配置文件。",
   "a279312cbf1d834e": "正在原始对话中等待",
   "ba8d5d38bac36bdf": "已发送",
   "d9fb5f81e4193e31": "未发送",

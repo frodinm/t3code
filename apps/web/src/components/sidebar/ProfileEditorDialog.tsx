@@ -298,7 +298,7 @@ function ProfileProjectsFieldset({
       <p className="mb-1 text-muted-foreground text-xs">
         <T>
           New threads in these projects use this profile's accounts. Threads without a project show
-          in every profile.
+          in the profiles that allow their account.
         </T>
       </p>
       {projects.length === 0 ? (
