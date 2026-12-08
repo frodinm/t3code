@@ -4787,9 +4787,9 @@
     ["variable"],
     " auf dem Server."
   ],
-  "8b8356bb8b105664": "Enter a name for this profile.",
+  "8b8356bb8b105664": "Gib einen Namen für dieses Profil ein.",
   "e904762129dd1de6": ["Verwende höchstens ", ["max"], " Zeichen."],
-  "781ceb1fdef93b6d": "A profile with this name already exists.",
+  "781ceb1fdef93b6d": "Ein Profil mit diesem Namen existiert bereits.",
   "a279312cbf1d834e": "Wartet im ursprünglichen Thread",
   "ba8d5d38bac36bdf": "Gesendet",
   "d9fb5f81e4193e31": "Nicht gesendet",

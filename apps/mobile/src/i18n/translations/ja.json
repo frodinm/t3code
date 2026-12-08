@@ -4640,9 +4640,9 @@
     ["variable"],
     " を設定してください。"
   ],
-  "8b8356bb8b105664": "Enter a name for this profile.",
+  "8b8356bb8b105664": "このプロファイルの名前を入力してください。",
   "e904762129dd1de6": [["max"], " 文字以内で入力してください。"],
-  "781ceb1fdef93b6d": "A profile with this name already exists.",
+  "781ceb1fdef93b6d": "この名前のプロファイルはすでに存在します。",
   "a279312cbf1d834e": "元のスレッドで待機中",
   "ba8d5d38bac36bdf": "送信済み",
   "d9fb5f81e4193e31": "未送信",

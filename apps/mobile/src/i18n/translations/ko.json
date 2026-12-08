@@ -4633,9 +4633,9 @@
     ["variable"],
     "을(를) 설정하세요."
   ],
-  "8b8356bb8b105664": "Enter a name for this profile.",
+  "8b8356bb8b105664": "이 프로필의 이름을 입력하세요.",
   "e904762129dd1de6": [["max"], "자 이하로 입력하세요."],
-  "781ceb1fdef93b6d": "A profile with this name already exists.",
+  "781ceb1fdef93b6d": "이 이름의 프로필이 이미 있습니다.",
   "a279312cbf1d834e": "원래 스레드에서 대기 중",
   "ba8d5d38bac36bdf": "보냄",
   "d9fb5f81e4193e31": "보내지 않음",
