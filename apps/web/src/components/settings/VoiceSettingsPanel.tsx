@@ -155,7 +155,7 @@ const SHORTCUT_MODES: Record<VoiceShortcutMode, { label: string | Msg; hint: str
   space: {
     label: msg({ context: "dictation shortcut mode: hold the Space bar to talk" })`Hold Space`,
     hint: msg(
-      "In the composer, hold Space for 3 seconds to talk and tap Space twice to send. The shortcut works as Auto",
+      "In the composer, hold Space for 1.5 seconds to talk and tap Space twice to send. The shortcut works as Auto",
     ),
   },
 };

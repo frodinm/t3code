@@ -4,7 +4,7 @@ import { useEffect, useRef, type RefObject } from "react";
 import { isCommandPaletteOpen } from "../commandPaletteBus";
 
 // Long enough that only a deliberate hold starts recording, never a lingering keypress.
-export const SPACE_HOLD_MS = 3000;
+export const SPACE_HOLD_MS = 1500;
 export const SPACE_DOUBLE_TAP_MS = 300;
 
 type SpaceDictationInput = {
