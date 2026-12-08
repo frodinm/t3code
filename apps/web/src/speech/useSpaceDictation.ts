@@ -3,8 +3,8 @@ import { useEffect, useRef, type RefObject } from "react";
 
 import { isCommandPaletteOpen } from "../commandPaletteBus";
 
-// Longer than a typed space, shorter than the OS key repeat delay most people use.
-export const SPACE_HOLD_MS = 350;
+// Long enough that only a deliberate hold starts recording, never a lingering keypress.
+export const SPACE_HOLD_MS = 3000;
 export const SPACE_DOUBLE_TAP_MS = 300;
 
 type SpaceDictationInput = {
