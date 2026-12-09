@@ -1,11 +1,14 @@
 import { useAtomValue } from "@effect/atom-react";
 import { activeEnvironmentProfile } from "@t3tools/client-runtime/environment-profiles";
+import { PROFILE_SWITCH_KEYBINDING_COMMANDS } from "@t3tools/contracts";
 import { T, useGT } from "gt-react";
 import { BriefcaseIcon, ChevronsUpDownIcon, PencilIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
 import { environmentCatalog } from "../../connection/catalog";
+import { shortcutLabelForCommand } from "../../keybindings";
+import { primaryServerKeybindingsAtom } from "../../state/server";
 import { useEnvironments } from "../../state/environments";
 import { useShowEnvironmentProfile } from "../../hooks/useShowEnvironmentProfile";
 import {
@@ -22,6 +25,7 @@ import {
   MenuRadioItem,
   MenuRadioItemIndicator,
   MenuSeparator,
+  MenuShortcut,
   MenuTrigger,
 } from "../ui/menu";
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "../ui/sidebar";
@@ -41,6 +45,8 @@ export function SidebarProfileSwitcher() {
   const navigate = useNavigate();
   const active = activeEnvironmentProfile(state);
   const showProfile = useShowEnvironmentProfile();
+  const keybindings = useAtomValue(primaryServerKeybindingsAtom);
+  const allShortcut = shortcutLabelForCommand(keybindings, "profile.switch.all");
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- this machine's own environment comes back switched on at every launch, so the saved profile is reapplied once the connection catalog loads.
   useEffect(() => {
@@ -81,16 +87,24 @@ export function SidebarProfileSwitcher() {
                     <T>All profiles</T>
                   </span>
                   <MenuRadioItemIndicator />
+                  {allShortcut ? <MenuShortcut>{allShortcut}</MenuShortcut> : null}
                 </span>
               </MenuRadioItem>
-              {state.profiles.map((profile) => (
-                <MenuRadioItem key={profile.id} value={profile.id}>
-                  <span className="flex min-w-0 items-center gap-2">
-                    <span className="min-w-0 flex-1 truncate">{profile.name}</span>
-                    <MenuRadioItemIndicator />
-                  </span>
-                </MenuRadioItem>
-              ))}
+              {state.profiles.map((profile, index) => {
+                const shortcut = shortcutLabelForCommand(
+                  keybindings,
+                  PROFILE_SWITCH_KEYBINDING_COMMANDS[index] ?? null,
+                );
+                return (
+                  <MenuRadioItem key={profile.id} value={profile.id}>
+                    <span className="flex min-w-0 items-center gap-2">
+                      <span className="min-w-0 flex-1 truncate">{profile.name}</span>
+                      <MenuRadioItemIndicator />
+                      {shortcut ? <MenuShortcut>{shortcut}</MenuShortcut> : null}
+                    </span>
+                  </MenuRadioItem>
+                );
+              })}
             </MenuRadioGroup>
             <MenuSeparator />
             <MenuItem onClick={() => setDraft(newDraft())}>

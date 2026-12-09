@@ -56,6 +56,7 @@ import {
   type FilesystemBrowseResult,
   SourceControlProviderKind,
   PRIMARY_LOCAL_ENVIRONMENT_ID,
+  PROFILE_SWITCH_KEYBINDING_COMMANDS,
   type Project,
   resolveEnvironmentMachineKind,
   type ScopedProjectRef,
@@ -1857,11 +1858,13 @@ function OpenCommandPaletteDialog(props: {
 
   actionItems.push(themeEditorItem);
 
-  for (const profile of environmentProfiles.profiles) {
+  for (const [index, profile] of environmentProfiles.profiles.entries()) {
     if (profile.id === environmentProfiles.activeProfileId) continue;
+    const shortcutCommand = PROFILE_SWITCH_KEYBINDING_COMMANDS[index];
     actionItems.push({
       kind: "action",
       value: `action:switch-profile:${profile.id}`,
+      ...(shortcutCommand ? { shortcutCommand } : {}),
       searchTerms: ["switch profile", "profile", "organization", profile.name],
       title: gt`Switch to profile ${{ profile: profile.name }}`,
       icon: <BriefcaseIcon className={ITEM_ICON_CLASS} />,
@@ -1874,6 +1877,7 @@ function OpenCommandPaletteDialog(props: {
     actionItems.push({
       kind: "action",
       value: "action:switch-profile:all",
+      shortcutCommand: "profile.switch.all",
       searchTerms: ["switch profile", "profile", "all environments"],
       title: gt`Switch to all profiles`,
       icon: <BriefcaseIcon className={ITEM_ICON_CLASS} />,

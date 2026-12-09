@@ -8,6 +8,7 @@ import {
   profileProviderInstanceIds,
   profileShowsUnscopedThread,
   projectEnvironmentProfile,
+  profileToShowThread,
   withActiveProfileProjects,
   withProfileProject,
   withProfileProviderInstance,
@@ -180,6 +181,42 @@ describe("profile projects", () => {
     expect(profileShowsUnscopedThread(personal, laptop, "claudeAgent_2")).toBe(true);
     expect(profileShowsUnscopedThread(split, acme, "claudeAgent")).toBe(false);
     expect(profileShowsUnscopedThread(null, acme, "claudeAgent")).toBe(true);
+  });
+
+  it("switches to the profile that shows a thread opened from outside the active one", () => {
+    const orgA: EnvironmentProfile = {
+      id: "a",
+      name: "Org A",
+      environmentIds: [laptop],
+      projectKeys: ["acme-api"],
+      providerInstanceIds: { [laptop]: ["claudeAgent"] },
+    };
+    const orgB: EnvironmentProfile = {
+      id: "b",
+      name: "Org B",
+      environmentIds: [laptop, acme],
+      projectKeys: ["blog"],
+      providerInstanceIds: { [laptop]: ["claudeAgent_2"] },
+    };
+    const inB = { profiles: [orgA, orgB], activeProfileId: "b" };
+    const inA = { ...inB, activeProfileId: "a" };
+    const acmeApi = { kind: "project", environmentId: laptop, projectKey: "acme-api" } as const;
+
+    expect(profileToShowThread(inB, acmeApi)).toBe(orgA);
+    expect(profileToShowThread(inA, acmeApi)).toBeNull();
+    expect(profileToShowThread({ ...inB, activeProfileId: null }, acmeApi)).toBeNull();
+    expect(
+      profileToShowThread(inB, { kind: "project", environmentId: laptop, projectKey: "other" }),
+    ).toBeNull();
+    expect(
+      profileToShowThread(inA, {
+        kind: "unscoped",
+        environmentId: laptop,
+        instanceId: "claudeAgent_2",
+      }),
+    ).toBe(orgB);
+    expect(profileToShowThread(inA, { kind: "unknown", environmentId: acme })).toBe(orgB);
+    expect(profileToShowThread(inB, { kind: "unknown", environmentId: laptop })).toBeNull();
   });
 
   it("adds new projects to the active profile only when it lists its projects", () => {

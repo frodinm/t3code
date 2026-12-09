@@ -583,6 +583,10 @@ export function commandLabel(command: KeybindingCommand, resolve: MessageResolve
   if (raw.startsWith("thread.jump.")) {
     return resolve(msg`Thread: Jump: ${{ n: raw.slice("thread.jump.".length) }}`);
   }
+  if (raw === "profile.switch.all") return resolve(msg("Profile: Switch to All Profiles"));
+  if (raw.startsWith("profile.switch.")) {
+    return resolve(msg`Profile: Switch: ${{ n: raw.slice("profile.switch.".length) }}`);
+  }
   if (raw.startsWith("modelPicker.jump.")) {
     return resolve(msg`Model Picker: Jump: ${{ n: raw.slice("modelPicker.jump.".length) }}`);
   }

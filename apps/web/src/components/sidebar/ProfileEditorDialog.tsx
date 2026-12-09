@@ -9,8 +9,13 @@ import {
 } from "@t3tools/client-runtime/environment-profiles";
 import type { EnvironmentId } from "@t3tools/contracts";
 import { T, useGT, useMessages } from "gt-react";
-import { UserRoundIcon } from "lucide-react";
-import { useId } from "react";
+import {
+  foldSearchQuery,
+  projectSearchPathTerm,
+  scoreSearchTerms,
+} from "@t3tools/shared/paletteSearch";
+import { SearchIcon, UserRoundIcon } from "lucide-react";
+import { useId, useState } from "react";
 
 import { groupIconFallbacks } from "@t3tools/client-runtime/state/project-grouping";
 import { useAllSidebarProjectGroups } from "../../hooks/useSidebarProjectGroups";
@@ -32,6 +37,7 @@ import {
   DialogTitle,
 } from "../ui/dialog";
 import { Input } from "../ui/input";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "../ui/input-group";
 import { Label } from "../ui/label";
 
 export interface ProfileDraft {
@@ -285,13 +291,27 @@ function ProfileProjectsFieldset({
   projectKeys: ReadonlyArray<string> | null;
   onToggle: (allProjectKeys: ReadonlyArray<string>, projectKey: string, included: boolean) => void;
 }) {
+  const gt = useGT();
   const projects = useAllSidebarProjectGroups().filter(
     (project) => !project.archived && !project.isScratch,
   );
   const allProjectKeys = projects.map((project) => project.projectKey);
   const included = (projectKey: string) => projectKeys === null || projectKeys.includes(projectKey);
+  const [query, setQuery] = useState("");
+  const normalizedQuery = foldSearchQuery(query);
+  const shownProjects =
+    normalizedQuery === ""
+      ? projects
+      : projects.filter(
+          (project) =>
+            scoreSearchTerms(normalizedQuery, [
+              project.displayName,
+              projectSearchPathTerm(project.workspaceRoot),
+              ...project.remoteEnvironmentLabels,
+            ]) !== null,
+        );
   return (
-    <fieldset className="flex flex-col gap-2">
+    <fieldset className="flex min-w-0 flex-col gap-2">
       <legend className="mb-1 text-sm font-medium">
         <T>Projects</T>
       </legend>
@@ -306,16 +326,52 @@ function ProfileProjectsFieldset({
           <T>No projects on the connected environments yet.</T>
         </p>
       ) : (
-        <div className="flex max-h-64 flex-col overflow-y-auto rounded-lg border">
-          {projects.map((project) => (
-            <ProfileProjectOption
-              key={project.projectKey}
-              project={project}
-              checked={included(project.projectKey)}
-              onCheckedChange={(next) => onToggle(allProjectKeys, project.projectKey, next)}
+        <>
+          <InputGroup>
+            <InputGroupAddon>
+              <SearchIcon aria-hidden />
+            </InputGroupAddon>
+            {/* Native search inputs clear on Escape even during IME composition. */}
+            <InputGroupInput
+              size="sm"
+              type="text"
+              role="searchbox"
+              enterKeyHint="search"
+              value={query}
+              aria-label={gt`Filter projects`}
+              placeholder={gt`Filter projects`}
+              spellCheck={false}
+              autoComplete="off"
+              onChange={(event) => setQuery(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+                // Enter would submit the profile form; Escape clears before it closes the dialog.
+                if (event.key === "Enter") event.preventDefault();
+                else if (event.key === "Escape" && query !== "") {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  setQuery("");
+                }
+              }}
             />
-          ))}
-        </div>
+          </InputGroup>
+          {shownProjects.length === 0 ? (
+            <p className="rounded-lg border border-dashed px-3 py-4 text-center text-muted-foreground text-sm">
+              <T>No projects match this filter.</T>
+            </p>
+          ) : (
+            <div className="flex max-h-64 flex-col overflow-y-auto rounded-lg border">
+              {shownProjects.map((project) => (
+                <ProfileProjectOption
+                  key={project.projectKey}
+                  project={project}
+                  checked={included(project.projectKey)}
+                  onCheckedChange={(next) => onToggle(allProjectKeys, project.projectKey, next)}
+                />
+              ))}
+            </div>
+          )}
+        </>
       )}
     </fieldset>
   );

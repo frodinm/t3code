@@ -34,6 +34,23 @@ export const MODEL_PICKER_JUMP_KEYBINDING_COMMANDS = [
 export type ModelPickerJumpKeybindingCommand =
   (typeof MODEL_PICKER_JUMP_KEYBINDING_COMMANDS)[number];
 
+export const PROFILE_SWITCH_KEYBINDING_COMMANDS = [
+  "profile.switch.1",
+  "profile.switch.2",
+  "profile.switch.3",
+  "profile.switch.4",
+  "profile.switch.5",
+  "profile.switch.6",
+  "profile.switch.7",
+  "profile.switch.8",
+  "profile.switch.9",
+] as const;
+
+const PROFILE_KEYBINDING_COMMANDS = [
+  "profile.switch.all",
+  ...PROFILE_SWITCH_KEYBINDING_COMMANDS,
+] as const;
+
 const THREAD_KEYBINDING_COMMANDS = [
   "thread.stop",
   "thread.steerQueuedMessage",
@@ -119,6 +136,7 @@ export const STATIC_KEYBINDING_COMMANDS = [
   "usage.period.quarter",
   ...MODEL_PICKER_KEYBINDING_COMMANDS,
   ...THREAD_KEYBINDING_COMMANDS,
+  ...PROFILE_KEYBINDING_COMMANDS,
 ] as const;
 
 export const SCRIPT_RUN_COMMAND_PATTERN = Schema.TemplateLiteral([

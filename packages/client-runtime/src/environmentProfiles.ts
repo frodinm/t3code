@@ -132,6 +132,42 @@ export function projectEnvironmentProfile(
   return state.profiles.find((profile) => profile.projectKeys?.includes(projectKey)) ?? null;
 }
 
+/** A thread as far as profiles can tell before and after its shell loads. */
+export type ProfileThreadPlacement =
+  | { readonly kind: "unknown"; readonly environmentId: EnvironmentId }
+  | { readonly kind: "project"; readonly environmentId: EnvironmentId; readonly projectKey: string }
+  | {
+      readonly kind: "unscoped";
+      readonly environmentId: EnvironmentId;
+      readonly instanceId: string;
+    };
+
+function profileShowsThreadPlacement(
+  profile: EnvironmentProfile,
+  thread: ProfileThreadPlacement,
+): boolean {
+  if (!profile.environmentIds.includes(thread.environmentId)) return false;
+  if (thread.kind === "project") return profileShowsProject(profile, thread.projectKey);
+  if (thread.kind === "unscoped") {
+    return profileShowsUnscopedThread(profile, thread.environmentId, thread.instanceId);
+  }
+  return true;
+}
+
+/**
+ * The profile to switch to so a thread opened from outside the active profile, such as from a
+ * notification, shows under its own profile. Null keeps the active one: it already shows the
+ * thread, it is "All profiles", or no profile shows the thread.
+ */
+export function profileToShowThread(
+  state: EnvironmentProfiles,
+  thread: ProfileThreadPlacement,
+): EnvironmentProfile | null {
+  const active = activeEnvironmentProfile(state);
+  if (active === null || profileShowsThreadPlacement(active, thread)) return null;
+  return state.profiles.find((profile) => profileShowsThreadPlacement(profile, thread)) ?? null;
+}
+
 /** The active profile with these projects added, so projects made while it is active stay in it. */
 export function withActiveProfileProjects(
   state: EnvironmentProfiles,
