@@ -86,7 +86,9 @@ export function SidebarProfileSwitcher() {
                   <span className="min-w-0 flex-1 truncate">
                     <T>All profiles</T>
                   </span>
-                  <MenuRadioItemIndicator />
+                  <span className="flex size-3.5 shrink-0">
+                    <MenuRadioItemIndicator />
+                  </span>
                   {allShortcut ? <MenuShortcut>{allShortcut}</MenuShortcut> : null}
                 </span>
               </MenuRadioItem>
@@ -99,7 +101,9 @@ export function SidebarProfileSwitcher() {
                   <MenuRadioItem key={profile.id} value={profile.id}>
                     <span className="flex min-w-0 items-center gap-2">
                       <span className="min-w-0 flex-1 truncate">{profile.name}</span>
-                      <MenuRadioItemIndicator />
+                      <span className="flex size-3.5 shrink-0">
+                        <MenuRadioItemIndicator />
+                      </span>
                       {shortcut ? <MenuShortcut>{shortcut}</MenuShortcut> : null}
                     </span>
                   </MenuRadioItem>
@@ -111,23 +115,21 @@ export function SidebarProfileSwitcher() {
               <PlusIcon aria-hidden />
               <T>New profile…</T>
             </MenuItem>
-            {active ? (
-              <>
-                <MenuItem onClick={() => setDraft(active)}>
-                  <PencilIcon aria-hidden />
-                  <T>Edit profile…</T>
-                </MenuItem>
-                <MenuItem
-                  variant="destructive"
-                  onClick={() => {
-                    void deleteEnvironmentProfile(active.id).then(() => navigate({ to: "/" }));
-                  }}
-                >
-                  <Trash2Icon aria-hidden />
-                  <T>Delete profile</T>
-                </MenuItem>
-              </>
-            ) : null}
+            <MenuItem disabled={!active} onClick={() => active && setDraft(active)}>
+              <PencilIcon aria-hidden />
+              <T>Edit profile…</T>
+            </MenuItem>
+            <MenuItem
+              variant="destructive"
+              disabled={!active}
+              onClick={() => {
+                if (!active) return;
+                void deleteEnvironmentProfile(active.id).then(() => navigate({ to: "/" }));
+              }}
+            >
+              <Trash2Icon aria-hidden />
+              <T>Delete profile</T>
+            </MenuItem>
           </MenuPopup>
         </Menu>
         <ProfileEditorDialog
