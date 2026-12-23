@@ -582,15 +582,16 @@ function useRememberLastUsedProject(route: ThreadRouteTarget | null) {
   const groupingSettings = useClientSettings(selectProjectGroupingSettings);
   // Right after a profile switch the route still shows the old profile's project; it is not
   // remembered for the new profile.
+  const profile = activeEnvironmentProfile(environmentProfiles);
   const inActiveProfile =
-    projectKey !== null &&
+    profile === null ||
     profileProjects(
       projects.filter(
         (project) =>
           scopedProjectKey({ environmentId: project.environmentId, projectId: project.id }) ===
           projectKey,
       ),
-      activeEnvironmentProfile(environmentProfiles),
+      profile,
       groupingSettings,
     ).length > 0;
   const storageKey = lastUsedProjectStorageKey(environmentProfiles.activeProfileId);
