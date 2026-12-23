@@ -9,7 +9,7 @@ import {
 } from "@handy-computer/models";
 import { format } from "vite-plus/fmt";
 
-// ASR architectures in transcribe.cpp v0.6.0's src/arch, by their catalog family names.
+// ASR architectures registered in transcribe.cpp v0.6.0's src/transcribe-arch.cpp.
 const ASR_FAMILIES = new Set([
   "parakeet",
   "cohere_asr",
@@ -28,7 +28,6 @@ const ASR_FAMILIES = new Set([
   "gigaam",
   "granite_speech",
   "granite_speech_nar",
-  "granite5_ctc",
   "granite_speech5_ctc",
   "medasr",
 ]);

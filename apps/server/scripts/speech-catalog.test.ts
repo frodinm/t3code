@@ -1,4 +1,4 @@
-// @effect-diagnostics nodeBuiltinImport:off - compares the generated bundle directly with its checked-in bytes.
+// oxlint-disable effecttsgo/node-builtin-import -- compares the generated bundle directly with its checked-in bytes.
 import * as NodeFS from "node:fs";
 
 import { catalog } from "@handy-computer/models";
@@ -36,7 +36,7 @@ it("reproduces the bundled registry byte for byte without upstream requests", as
       supportsTranslation: source.capabilities.translate,
     });
   }
-  const parakeet = catalog.models[0]!;
+  const parakeet = catalog.models.find((entry) => entry.id === "parakeet-unified-en-0.6b")!;
   const withoutFrenchOrSpeed = generateSpeechCatalog(
     {
       ...catalog.data,
@@ -51,8 +51,8 @@ it("reproduces the bundled registry byte for byte without upstream requests", as
     secondsPer30s: { cpu: null, accelerated: null },
   });
   expect(
-    generate().models.find((entry) => entry.id === "handy-computer/parakeet-unified-en-0.6b-gguf")
-      ?.benchmark.secondsPer30s.accelerated,
+    generate().models.find((entry) => entry.id === parakeet.repository)?.benchmark.secondsPer30s
+      .accelerated,
   ).toBeCloseTo(1.19, 2);
   for (const performance of [{ cpu: 2 }, { accelerated: 10 }, { cpu: 2, accelerated: 10 }]) {
     const result = generateSpeechCatalog(

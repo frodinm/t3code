@@ -1,6 +1,6 @@
 import { EnvironmentId, type ServerProvider } from "@t3tools/contracts";
 import * as Schema from "effect/Schema";
-import { mFallback, msg } from "gt-i18n";
+import { mSource, msg } from "gt-i18n";
 import type { M } from "gt-i18n";
 
 export const ENVIRONMENT_PROFILE_NAME_MAX_LENGTH = 40;
@@ -243,7 +243,7 @@ export function environmentProfileNameError(
   name: string,
   profiles: ReadonlyArray<EnvironmentProfile>,
   editingId?: string,
-  resolve: M = mFallback,
+  resolve: M = mSource,
 ): string | null {
   const trimmed = name.trim();
   if (!trimmed) return resolve(msg("Enter a name for this profile."));
