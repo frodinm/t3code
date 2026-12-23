@@ -171,8 +171,8 @@ export function sortLogicalProjectsByRanks<
 }
 
 /** The projects the active profile shows. */
-export function useSidebarProjectGroups() {
-  const groups = useAllSidebarProjectGroups();
+export function useSidebarProjectGroups(excludedEnvironmentIds?: ReadonlySet<EnvironmentId>) {
+  const groups = useAllSidebarProjectGroups(excludedEnvironmentIds);
   const [profiles] = useEnvironmentProfiles();
   const profile = activeEnvironmentProfile(profiles);
   return profile?.projectKeys === undefined
@@ -187,7 +187,7 @@ export function useProfileThreadFilter() {
   return profileThreadFilter(activeEnvironmentProfile(profiles), groups);
 }
 
-export function useAllSidebarProjectGroups() {
+export function useAllSidebarProjectGroups(excludedEnvironmentIds?: ReadonlySet<EnvironmentId>) {
   const projects = useProjects();
   const projectOrder = useUiStateStore((store) => store.projectOrder);
   const sortOrder = useClientSettings((s) => s.sidebarProjectSortOrder);
@@ -211,6 +211,7 @@ export function useAllSidebarProjectGroups() {
   const unsortedGroups = buildSidebarProjectSnapshots(
     {
       projects: sortOrder === "manual" ? orderedProjects : projects,
+      excludedEnvironmentIds,
       groupScratchProjects: true,
       settings: groupingSettings,
       primaryEnvironmentId,
